@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 첫 웹 계산기</title>
+  <style>
+    body { font-family: sans-serif; display: flex; justify-content: center; margin-top: 60px; background: #f4f6f8; }
+    .box { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 280px; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 10px; font-size: 16px; box-sizing: border-box; }
+    button { background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    h3 { margin-top: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>웹 계산기</h2>
+    <input type="number" id="num1" placeholder="첫 번째 숫자" />
+    <select id="op">
+      <option value="+">+</option>
+      <option value="-">-</option>
+      <option value="*">×</option>
+      <option value="/">÷</option>
+    </select>
+    <input type="number" id="num2" placeholder="두 번째 숫자" />
+    <button onclick="calc()">계산하기</button>
+    <h3 id="result">결과: -</h3>
+  </div>
+
+  <script>
+    function calc() {
+      const a = Number(document.getElementById("num1").value);
+      const b = Number(document.getElementById("num2").value);
+      const op = document.getElementById("op").value;
+      let res = 0;
+
+      if (op === "+") res = a + b;
+      else if (op === "-") res = a - b;
+      else if (op === "*") res = a * b;
+      else if (op === "/") res = b === 0 ? "0으로 나눌 수 없음" : a / b;
+
+      document.getElementById("result").innerText = "결과: " + res;
+    }
+  </script>
+</body>
+</html>
