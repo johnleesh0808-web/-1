@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>말씀과 찬양</title>
+  <style>
+    body { font-family: 'Malgun Gothic', sans-serif; max-width: 780px; margin: 0 auto; padding: 24px; background: #faf8f5; color: #2a2623; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab { flex: 1; padding: 10px; border: 1px solid #d8cfc3; border-radius: 8px; background: #fff; cursor: pointer; font-weight: bold; }
+    .tab.active { background: #7c5c3e; color: #fff; border-color: #7c5c3e; }
+    .search-box { display: flex; gap: 8px; margin-bottom: 18px; }
+    input, select { padding: 10px 12px; border-radius: 8px; border: 1px solid #d8cfc3; font-size: 0.95rem; }
+    input { flex: 1; }
+    .card { background: #fff; border: 1px solid #e6dfd5; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+    .card-top { font-weight: bold; color: #7c5c3e; margin-bottom: 4px; }
+    .text { white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <h1>말씀과 찬양</h1>
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('bible', this)">성경</button>
+    <button class="tab" onclick="setTab('hymn', this)">새찬송가</button>
+  </div>
+  <div class="search-box">
+    <select id="bookSelect" onchange="render()"></select>
+    <input id="qInput" type="text" placeholder="구절, 단어, 찬송가 검색..." oninput="render()" />
+  </div>
+  <div id="list"></div>
+  <script>
+    let db = { bible: [], hymns: [] };
+    let currentTab = 'bible';
+    function setTab(tab, el) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('bookSelect').style.display = tab === 'bible' ? 'block' : 'none';
+      render();
+    }
+    function render() {
+      const q = document.getElementById('qInput').value.trim().toLowerCase();
+      const book = document.getElementById('bookSelect').value;
+      const listEl = document.getElementById('list');
+      if (currentTab === 'bible') {
+        const items = db.bible.filter(v => {
+          const okBook = !book || book === '전체' || v.book === book;
+          const ref = `${v.book} ${v.chapter}:${v.verse}`.toLowerCase();
+          return okBook && (!q || v.text.toLowerCase().includes(q) || ref.includes(q));
+        }).slice(0, 100);
+        listEl.innerHTML = items.length
+          ? items.map(v => `<div class="card"><div class="card-top">${v.book} ${v.chapter}:${v.verse}</div><div class="text">${v.text}</div></div>`).join('')
+          : '<div class="card">검색 결과가 없습니다.</div>';
+      } else {
+        const items = db.hymns.filter(h =>
+          !q || String(h.number).includes(q) || `${h.number}장`.includes(q) || h.title.toLowerCase().includes(q) || h.lyrics.toLowerCase().includes(q)
+        );
+        listEl.innerHTML = items.length
+          ? items.map(h => `<div class="card"><div class="card-top">${h.number}장 · ${h.title}</div><div class="text">${h.lyrics}</div></div>`).join('')
+          : '<div class="card">검색 결과가 없습니다.</div>';
+      }
+    }
+    fetch('/api/data').then(r => r.json()).then(data => {
+      db = data;
+      const books = ['전체', ...new Set(db.bible.map(v => v.book))];
+      document.getElementById('bookSelect').innerHTML = books.map(b => `<option value="${b}">${b}</option>`).join('');
+      render();
+    });
+  </script>
+</body>
+</html>
